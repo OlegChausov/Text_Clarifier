@@ -4,7 +4,7 @@ from Text_Clarifier_app.db_base import Base
 from Text_Clarifier_app.models import Text, User
 
 load_dotenv()
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv("ALEMBIC_DATABASE_URL")
 
 
 from logging.config import fileConfig
