@@ -1,0 +1,9 @@
+<script src="https://unpkg.com/htmx.org@1.9.2"></script>
+
+<form id="reg-form" method="post" hx-post="/register" hx-target="#form-message" hx-swap="innerHTML">
+  <input name="username" placeholder="Имя пользователя" required />
+  <input name="password" type="password" placeholder="Пароль" required />
+  <button type="submit">Зарегистрироваться</button>
+</form>
+
+<div id="form-message"></div>

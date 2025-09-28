@@ -6,6 +6,6 @@ app = FastAPI()
 
 for r in all_routers:
     app.include_router(r)
-    print(r)
+
 
 
