@@ -1,0 +1,55 @@
+from fastapi.responses import RedirectResponse
+
+from fastapi.responses import Response
+from fastapi import APIRouter, Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+from Text_Clarifier_app.database import get_db
+from fastapi.responses import HTMLResponse
+from fastapi import Request
+from sqlalchemy.future import select
+from Text_Clarifier_app.utils.security import verify_password
+from Text_Clarifier_app.models import User
+from Text_Clarifier_app.utils.template_functions import templates
+
+
+
+router = APIRouter()
+
+async def get_user_by_username(session: AsyncSession, username: str):
+    result = await session.execute(select(User).where(User.username == username))
+    return result.scalar_one_or_none()
+
+
+@router.get("/login", response_class=HTMLResponse, summary="Страница входа")
+async def show_login_page(request: Request):
+    return templates.TemplateResponse("login.html", {"request": request})
+
+
+@router.post("/login", response_class=HTMLResponse, summary="Логин")
+async def login_user(request: Request, db: AsyncSession = Depends(get_db)):
+    form = await request.form()
+    username = form.get("name")
+    password = form.get("password")
+
+    if not username or not password:
+        return templates.TemplateResponse(
+            "partials/login_message.html",
+            {"request": request, "message": "Введите имя пользователя и пароль", "success": False}
+        )
+
+    result = await db.execute(select(User).where(User.username == username))
+    user = result.scalar_one_or_none()
+
+    if not user or not verify_password(password, user.password_hash):
+        return templates.TemplateResponse(
+            "partials/login_message.html",
+            {"request": request, "message": "Неверное имя пользователя или пароль", "success": False}
+        )
+
+    response = Response(status_code=200)
+    response.headers["HX-Redirect"] = f"/user/{user.id}"
+    response.set_cookie(key="user_id", value=str(user.id), httponly=True)
+    return response
+
+
+

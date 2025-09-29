@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+  <h2>Регистрация</h2>
+  <p>Создайте новый аккаунт для доступа к системе.</p>
+
+  {% include "partials/registration_form.html" %}
+
+  <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+{% endblock %}

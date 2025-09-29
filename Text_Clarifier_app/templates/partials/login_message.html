@@ -1,0 +1,11 @@
+<div
+  class="alert {{ 'alert-success' if success else 'alert-danger' }}"
+  role="alert"
+  hx-on="afterSwap: document.getElementById('login-form')?.reset()"
+>
+  {% if success %}
+    ✅ {{ message }}
+  {% else %}
+    ❌ {{ message }}
+  {% endif %}
+</div>

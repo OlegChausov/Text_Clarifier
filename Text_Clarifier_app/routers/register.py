@@ -1,5 +1,5 @@
 from fastapi import Request
-
+from fastapi.responses import Response
 from pydantic import BaseModel
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,9 +11,9 @@ from Text_Clarifier_app.utils.security import hash_password
 from Text_Clarifier_app.utils.template_functions import templates
 
 
-class UserCreate(BaseModel):
-    username: str
-    password: str
+# class UserCreate(BaseModel):
+#     username: str
+#     password: str
 
 
 
@@ -21,42 +21,33 @@ class UserCreate(BaseModel):
 
 router = APIRouter()
 
-@router.get("/register", response_class=HTMLResponse, summary="Форма регистрации")
-async def show_registration_form(request: Request):
-    print("ГЕТ вызван — ДО return")
-    response = templates.TemplateResponse("partials/registration_form.html", {"request": request})
-    print("ГЕТ вызван — ПОСЛЕ return создан")
-    return response
-
-
-
+@router.get("/register", response_class=HTMLResponse, summary="Страница регистрации")
+async def show_registration_page(request: Request):
+    return templates.TemplateResponse("registration.html", {"request": request})
 
 
 @router.post("/register", response_class=HTMLResponse, summary="Регистрация")
 async def register_user(request: Request, db: AsyncSession = Depends(get_db)):
-    print("роутер вызван с пост")
     form = await request.form()
-    gotten_username = form.get("username")
-    gotten_password = form.get("password")
+    username = form.get("username")
+    password = form.get("password")
 
-    result = await db.execute(select(User).filter(User.username == gotten_username))
-    if result.scalars().first():
-        print('рагистрация не прошла')
+    result = await db.execute(select(User).where(User.username == username))
+    if result.scalar_one_or_none():
         return templates.TemplateResponse(
             "partials/registration_message.html",
-            {"request": request, "message": f"Имя {gotten_username} занято", "success": False}
+            {"request": request, "message": f"Имя {username} занято", "success": False}
         )
 
-    new_user = User(
-        username=gotten_username,
-        password_hash=hash_password(gotten_password)
-    )
+    new_user = User(username=username, password_hash=hash_password(password))
     db.add(new_user)
     await db.commit()
     await db.refresh(new_user)
-    print('рагистрация прошла')
-    return templates.TemplateResponse("partials/registration_message.html",
-        {"request": request, "message": f"Пользователь {gotten_username} зарегистрирован! "
-        "Сохраните себе пароль, его нельзя восстановить!", "success": True})
+
+    response = Response(status_code=200)
+    response.set_cookie(key="user_id", value=str(new_user.id), httponly=True)
+    response.headers["HX-Redirect"] = f"/user/{new_user.id}"
+    return response
+
 
 
