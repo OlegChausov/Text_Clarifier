@@ -18,6 +18,10 @@ class User(Base):
     texts = relationship("Text", back_populates="owner")
 
 
+    def get_route(self) -> str:
+        return f"/user/{self.id}"
+
+
 class Text(Base):
     __tablename__ = "texts"
 

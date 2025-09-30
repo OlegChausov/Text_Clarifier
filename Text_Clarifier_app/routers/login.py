@@ -47,8 +47,8 @@ async def login_user(request: Request, db: AsyncSession = Depends(get_db)):
         )
 
     response = Response(status_code=200)
-    response.headers["HX-Redirect"] = f"/user/{user.id}"
-    response.set_cookie(key="user_id", value=str(user.id), httponly=True)
+    response.headers["HX-Redirect"] = user.get_route() #Добавляет HTTP-заголовок HX-RedirectЭто специальный заголовок, который понимает HTMX, а он при получении этого заголовка делает: window.location.href = "/user/..."
+    response.set_cookie(key="user_id", value=str(user.id), httponly=True) #httponly=True — защита: JS не сможет прочитать cookie (важно для безопасности)
     return response
 
 

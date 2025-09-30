@@ -46,7 +46,7 @@ async def register_user(request: Request, db: AsyncSession = Depends(get_db)):
 
     response = Response(status_code=200)
     response.set_cookie(key="user_id", value=str(new_user.id), httponly=True)
-    response.headers["HX-Redirect"] = f"/user/{new_user.id}"
+    response.headers["HX-Redirect"] = new_user.get_route()
     return response
 
 
