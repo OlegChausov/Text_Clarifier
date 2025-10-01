@@ -1,20 +1,15 @@
-from fastapi import Request
-from fastapi.responses import Response
-from pydantic import BaseModel
-from fastapi import APIRouter, Depends
+from fastapi import Request, APIRouter, Depends, HTTPException
+from fastapi.responses import Response, HTMLResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from Text_Clarifier_app.models import User
 from Text_Clarifier_app.database import get_db
-from fastapi.responses import HTMLResponse
 from Text_Clarifier_app.utils.security import hash_password
 from Text_Clarifier_app.utils.template_functions import templates
+import re
 
-
-# class UserCreate(BaseModel):
-#     username: str
-#     password: str
-
+# Кастомная проверка это вообще имэйл ввели или что-то другое
+# EMAIL_REGEX = r"^[\w\.-]+@[\w\.-]+\.\w+$"
 
 
 
@@ -30,24 +25,62 @@ async def show_registration_page(request: Request):
 async def register_user(request: Request, db: AsyncSession = Depends(get_db)):
     form = await request.form()
     username = form.get("username")
+    email = form.get("email")
     password = form.get("password")
+    confirm_password = form.get("confirm_password")
 
-    result = await db.execute(select(User).where(User.username == username))
-    if result.scalar_one_or_none():
+    # # Кастомная проверка это вообще имэйл ввели или что-то другое. Вообще не нужна т.к. браузер сам проверяет
+    # if not re.match(EMAIL_REGEX, email):
+    #     return templates.TemplateResponse(
+    #         "partials/registration_message.html",
+    #         {
+    #             "request": request,
+    #             "message": "Некорректный email",
+    #             "success": False
+    #         }
+    #     )
+
+    # Проверка совпадения паролей
+    if password != confirm_password:
         return templates.TemplateResponse(
             "partials/registration_message.html",
-            {"request": request, "message": f"Имя {username} занято", "success": False}
+            {
+                "request": request,
+                "message": "Несовпадение паролей, введите заново",
+                "success": False
+            }
         )
 
-    new_user = User(username=username, password_hash=hash_password(password))
+    # Проверка уникальности username и email
+    existing_user = await db.execute(
+        select(User).where((User.username == username) | (User.email == email))
+    )
+    if existing_user.scalar_one_or_none():
+        return templates.TemplateResponse(
+            "partials/registration_message.html",
+            {
+                "request": request,
+                "message": f"Имя или email уже заняты",
+                "success": False
+            }
+        )
+
+    # ДЛЯ ПРОДАКШНА СДЕЛАТЬ ПРОВЕРКУ СЛОЖНОСТИ ПАРОЛЯ!
+
+    # Создание нового пользователя
+    new_user = User(
+        username=username,
+        email=email,
+        password_hash=hash_password(password),
+        disactivated=False,
+        role="simple_user"
+    )
     db.add(new_user)
     await db.commit()
     await db.refresh(new_user)
 
+    # Установка cookie и редирект сразу на страничку
     response = Response(status_code=200)
     response.set_cookie(key="user_id", value=str(new_user.id), httponly=True)
     response.headers["HX-Redirect"] = new_user.get_route()
     return response
-
-
-
