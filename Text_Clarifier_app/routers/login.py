@@ -28,23 +28,35 @@ async def show_login_page(request: Request):
 @router.post("/login", response_class=HTMLResponse, summary="Логин")
 async def login_user(request: Request, db: AsyncSession = Depends(get_db)):
     form = await request.form()
-    username = form.get("name")
+    username_or_email = form.get("name_or_email")
     password = form.get("password")
 
-    if not username or not password:
+    if not username_or_email or not password:
         return templates.TemplateResponse(
             "partials/login_message.html",
-            {"request": request, "message": "Введите имя пользователя и пароль", "success": False}
+            {"request": request, "message": "Введите имя пользователя/email и пароль", "success": False}
         )
 
-    result = await db.execute(select(User).where(User.username == username))
+    result = await db.execute(
+        select(User).where(
+            (User.username == username_or_email) | (User.email == username_or_email)
+        )
+    )
     user = result.scalar_one_or_none()
+
 
     if not user or not verify_password(password, user.password_hash):
         return templates.TemplateResponse(
             "partials/login_message.html",
             {"request": request, "message": "Неверное имя пользователя или пароль", "success": False}
         )
+
+    if user.disactivated is True:
+        return templates.TemplateResponse(
+            "partials/login_message.html",
+            {"request": request, "message": "Ваш аккаунт был удален. Для восстановления обратитесь к администратору", "success": False}
+        )
+
 
     response = Response(status_code=200)
     response.headers["HX-Redirect"] = user.get_route() #Добавляет HTTP-заголовок HX-RedirectЭто специальный заголовок, который понимает HTMX, а он при получении этого заголовка делает: window.location.href = "/user/..."
