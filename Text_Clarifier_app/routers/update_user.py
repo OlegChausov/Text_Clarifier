@@ -44,11 +44,10 @@ async def update_user(
     await db.refresh(current_user)
 
     return templates.TemplateResponse(
-        "partials/edit_user_form.html",
+        "partials/edit_user_success.html",
         {
             "request": request,
-            "user": current_user,
-            "message": "Данные успешно обновлены",
-            "success": True
+            "message": "Данные успешно обновлены"
         }
     )
+
