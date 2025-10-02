@@ -7,10 +7,7 @@ from Text_Clarifier_app.database import get_db
 from Text_Clarifier_app.utils.auth_utils import create_jwt_token, set_auth_cookie
 from Text_Clarifier_app.utils.security import hash_password
 from Text_Clarifier_app.utils.template_functions import templates
-import re
 
-# Кастомная проверка это вообще имэйл ввели или что-то другое
-# EMAIL_REGEX = r"^[\w\.-]+@[\w\.-]+\.\w+$"
 
 
 
@@ -29,17 +26,6 @@ async def register_user(request: Request, db: AsyncSession = Depends(get_db)):
     email = form.get("email")
     password = form.get("password")
     confirm_password = form.get("confirm_password")
-
-    # # Кастомная проверка это вообще имэйл ввели или что-то другое. Вообще не нужна т.к. браузер сам проверяет
-    # if not re.match(EMAIL_REGEX, email):
-    #     return templates.TemplateResponse(
-    #         "partials/registration_message.html",
-    #         {
-    #             "request": request,
-    #             "message": "Некорректный email",
-    #             "success": False
-    #         }
-    #     )
 
     # Проверка совпадения паролей
     if password != confirm_password:
@@ -69,6 +55,8 @@ async def register_user(request: Request, db: AsyncSession = Depends(get_db)):
     # ДЛЯ ПРОДАКШНА СДЕЛАТЬ ПРОВЕРКУ СЛОЖНОСТИ ПАРОЛЯ!
 
     # Создание нового пользователя
+
+
     new_user = User(
         username=username,
         email=email,
@@ -76,6 +64,10 @@ async def register_user(request: Request, db: AsyncSession = Depends(get_db)):
         disactivated=False,
         role="simple_user"
     )
+
+    if new_user:
+        print(f'{new_user} создан')
+
     db.add(new_user)
     await db.commit()
     await db.refresh(new_user)
