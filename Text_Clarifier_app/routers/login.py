@@ -10,8 +10,7 @@ from sqlalchemy.future import select
 from Text_Clarifier_app.utils.security import verify_password
 from Text_Clarifier_app.models import User
 from Text_Clarifier_app.utils.template_functions import templates
-
-
+from Text_Clarifier_app.utils.auth_utils import create_jwt_token, set_auth_cookie
 
 router = APIRouter()
 
@@ -58,9 +57,15 @@ async def login_user(request: Request, db: AsyncSession = Depends(get_db)):
         )
 
 
+    # response = Response(status_code=200)
+    # response.headers["HX-Redirect"] = user.get_route() #
+    # response.set_cookie(key="user_id", value=str(user.id), httponly=True)
+    # return response
+
+    token = create_jwt_token(user.id)
     response = Response(status_code=200)
     response.headers["HX-Redirect"] = user.get_route() #Добавляет HTTP-заголовок HX-RedirectЭто специальный заголовок, который понимает HTMX, а он при получении этого заголовка делает: window.location.href = "/user/..."
-    response.set_cookie(key="user_id", value=str(user.id), httponly=True) #httponly=True — защита: JS не сможет прочитать cookie (важно для безопасности)
+    set_auth_cookie(response, token)
     return response
 
 

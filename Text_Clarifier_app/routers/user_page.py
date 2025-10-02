@@ -5,6 +5,7 @@ from sqlalchemy.future import select
 from Text_Clarifier_app.database import get_db
 from Text_Clarifier_app.models import User, Text
 from Text_Clarifier_app.utils.template_functions import templates
+from Text_Clarifier_app.utils.auth_utils import require_auth_user
 
 router = APIRouter()
 
@@ -12,19 +13,13 @@ router = APIRouter()
 async def user_page(
     id: int,
     request: Request,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_auth_user)
 ):
-    user_id = request.cookies.get("user_id")
-    if not user_id:
-        raise HTTPException(status_code=401, detail="Не авторизован")
-
-    result = await db.execute(select(User).where(User.id == int(user_id)))
-    current_user = result.scalar_one_or_none()
-    if not current_user:
-        raise HTTPException(status_code=401, detail="Пользователь не найден")
 
     if current_user.id != id:
         raise HTTPException(status_code=403, detail="Доступ запрещён")
+
 
     stmt = select(Text).where(Text.owner_id == current_user.id)
     text_result = await db.execute(stmt)

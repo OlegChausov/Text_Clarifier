@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from Text_Clarifier_app.models import User
 from Text_Clarifier_app.database import get_db
+from Text_Clarifier_app.utils.auth_utils import create_jwt_token, set_auth_cookie
 from Text_Clarifier_app.utils.security import hash_password
 from Text_Clarifier_app.utils.template_functions import templates
 import re
@@ -81,6 +82,7 @@ async def register_user(request: Request, db: AsyncSession = Depends(get_db)):
 
     # Установка cookie и редирект сразу на страничку
     response = Response(status_code=200)
-    response.set_cookie(key="user_id", value=str(new_user.id), httponly=True)
+    token = create_jwt_token(new_user.id)
+    set_auth_cookie(response, token)
     response.headers["HX-Redirect"] = new_user.get_route()
     return response
