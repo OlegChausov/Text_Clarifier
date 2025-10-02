@@ -16,4 +16,14 @@
   </form>
 
   <div id="delete-message"></div>
+
+  <hr>
+
+  <button hx-get="/edit_user_form"
+          hx-target="#edit_user_form"
+          hx-swap="innerHTML">
+    Изменить мои данные
+  </button>
+
+  <div id="edit_user_form"></div>
 {% endblock %}

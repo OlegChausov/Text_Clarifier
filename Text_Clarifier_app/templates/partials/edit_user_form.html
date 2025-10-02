@@ -1,0 +1,17 @@
+{% if message %}
+  <div class="message {{ 'success' if success else 'error' }}">
+    <p>{{ message }}</p>
+  </div>
+{% endif %}
+
+<form hx-post="/update_user"
+      hx-target="#edit_user_form"
+      hx-swap="outerHTML">
+  <label for="username">Имя пользователя:</label>
+  <input type="text" id="username" name="username" value="{{ user.username }}" required>
+
+  <label for="email">Email:</label>
+  <input type="email" id="email" name="email" value="{{ user.email }}" required>
+
+  <button type="submit">Сохранить изменения</button>
+</form>

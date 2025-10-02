@@ -4,6 +4,10 @@ from .login import router as login_router
 from .user_page import router as user_router
 from .logout import router as logout_router
 from .delete_account import router as delete_account_router
+from .edit_user_form import router as edit_user_form_router
+from .update_user import router as update_user_router
+
+
 
 all_routers = [
 ping_router,
@@ -12,7 +16,8 @@ login_router,
 user_router,
 logout_router,
 delete_account_router,
-
+edit_user_form_router,
+update_user_router
 
 ]
 
