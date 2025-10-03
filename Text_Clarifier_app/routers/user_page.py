@@ -6,6 +6,8 @@ from Text_Clarifier_app.database import get_db
 from Text_Clarifier_app.models import User, Text
 from Text_Clarifier_app.utils.template_functions import templates
 from Text_Clarifier_app.utils.auth_utils import require_auth_user
+from Text_Clarifier_app.utils.permission_utils import has_permission
+
 
 router = APIRouter()
 
@@ -20,10 +22,13 @@ async def user_page(
     if current_user.id != id:
         raise HTTPException(status_code=403, detail="Доступ запрещён")
 
-
-    stmt = select(Text).where(Text.owner_id == current_user.id)
-    text_result = await db.execute(stmt)
-    text_objects = text_result.scalars().all()
+    text_objects = []
+    if await has_permission(current_user.id, "view_own_texts", db):
+        stmt = select(Text).where(Text.owner_id == current_user.id)
+        result = await db.execute(stmt)
+        text_objects = result.scalars().all()
+    else:
+        text_objects = None
 
     return templates.TemplateResponse(
         "user_page.html",
