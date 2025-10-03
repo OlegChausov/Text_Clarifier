@@ -62,8 +62,11 @@ async def register_user(request: Request, db: AsyncSession = Depends(get_db)):
         email=email,
         password_hash=hash_password(password),
         disactivated=False,
-        role="simple_user"
+        role_id=1
     )
+
+
+
 
     if new_user:
         print(f'{new_user} создан')
