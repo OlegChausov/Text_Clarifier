@@ -22,9 +22,15 @@ async def user_page(
     if current_user.id != id:
         raise HTTPException(status_code=403, detail="Доступ запрещён")
 
-    text_objects = []
-    if await has_permission(current_user.id, "view_own_texts", db):
+
+    if await has_permission(current_user.id, "view_all_texts", db):
+        stmt = select(Text)
+    elif await has_permission(current_user.id, "view_own_texts", db):
         stmt = select(Text).where(Text.owner_id == current_user.id)
+    else:
+        stmt = None
+
+    if stmt:
         result = await db.execute(stmt)
         text_objects = result.scalars().all()
     else:
