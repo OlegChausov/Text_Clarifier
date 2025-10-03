@@ -4,6 +4,7 @@ from datetime import datetime
 from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from Text_Clarifier_app.database import Base
+from sqlalchemy import Text
 
 
 
@@ -33,6 +34,8 @@ class Text(Base):
     id = Column(Integer, primary_key=True, index=True)
     filename = Column(String(100), nullable=True, default='Без имени')
     autor = Column(String(100), nullable=True, default='Неизвестен')
+    content = Column(Text, nullable=True)
+
 
     query_json_uuid_name = Column(String(36), default=lambda: str(uuid.uuid4()), nullable=True, unique=True)
     answer_json_uuid_name = Column(String(36), nullable=True, unique=True)
