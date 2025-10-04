@@ -30,7 +30,7 @@ async def user_page(
     else:
         stmt = None
 
-    if stmt:
+    if stmt is not None:
         result = await db.execute(stmt)
         text_objects = result.scalars().all()
     else:
