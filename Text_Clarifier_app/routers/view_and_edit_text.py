@@ -1,5 +1,19 @@
+from fastapi import APIRouter, Request, Depends, HTTPException
+from fastapi.responses import HTMLResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+from Text_Clarifier_app.database import get_db
+from Text_Clarifier_app.models import Text, User
+from Text_Clarifier_app.utils.auth_utils import require_auth_user
+from Text_Clarifier_app.utils.permission_utils import has_permission
+from fastapi.templating import Jinja2Templates
+from Text_Clarifier_app.utils.template_functions import templates
+
+
+
+router = APIRouter()
+
 @router.get("/text/{text_id}", response_class=HTMLResponse)
-async def view_text(
+async def view_and_edit_text(
     request: Request,
     text_id: int,
     db: AsyncSession = Depends(get_db),
@@ -9,5 +23,29 @@ async def view_text(
     if not text:
         raise HTTPException(status_code=404, detail="Текст не найден")
 
-    return templates.TemplateResponse("text_view.html", {"request": request, "text": text})
+    # 🔐 Проверка прав на просмотр
+    if not await has_permission(current_user.id, "view_all_texts", db):
+        if not await has_permission(current_user.id, "view_own_texts", db) or text.owner_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Нет прав на просмотр текста")
+
+    # 🔐 Проверка прав на редактирование
+    can_edit_text = await has_permission(current_user.id, "edit_text", db)
+    can_edit_similarity = await has_permission(current_user.id, "edit_similarity", db)
+    can_edit_ai_confidence = await has_permission(current_user.id, "edit_ai_confidence", db)
+    can_edit_status = await has_permission(current_user.id, "edit_status", db)
+
+    # 🔐 Проверка прав на удаление
+    can_delete = await has_permission(current_user.id, "delete_any_text", db)
+    if not can_delete:
+        can_delete = await has_permission(current_user.id, "delete_own_texts", db) and text.owner_id == current_user.id
+
+    return templates.TemplateResponse("text_edit.html", {
+        "request": request,
+        "text": text,
+        "can_edit_text": can_edit_text,
+        "can_edit_similarity": can_edit_similarity,
+        "can_edit_ai_confidence": can_edit_ai_confidence,
+        "can_edit_status": can_edit_status,
+        "can_delete": can_delete
+    })
 
