@@ -6,7 +6,7 @@ from .logout import router as logout_router
 from .delete_account import router as delete_account_router
 from .edit_user_form import router as edit_user_form_router
 from .update_user import router as update_user_router
-
+from .upload_post import router as upload_post_router
 
 
 all_routers = [
@@ -17,7 +17,10 @@ user_router,
 logout_router,
 delete_account_router,
 edit_user_form_router,
-update_user_router
+update_user_router,
+upload_post_router
+
+
 
 ]
 

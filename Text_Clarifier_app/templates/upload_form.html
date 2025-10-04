@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Загрузка текста{% endblock %}
+
+{% block content %}
+  <h2>Загрузить новый текст</h2>
+
+  <form method="post" action="/upload_post" enctype="application/x-www-form-urlencoded">
+    <div class="mb-3">
+      <label for="filename" class="form-label">Название файла</label>
+      <input type="text" class="form-control" id="filename" name="filename" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="autor" class="form-label">Автор</label>
+      <input type="text" class="form-control" id="autor" name="autor" value="{{ user.username }}" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="content" class="form-label">Содержимое текста</label>
+      <textarea class="form-control" id="content" name="content" rows="10" required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+  </form>
+{% endblock %}
