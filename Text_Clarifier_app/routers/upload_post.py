@@ -54,4 +54,4 @@ async def upload_post_handler(
     await db.commit()
     await db.refresh(new_text)
 
-    return RedirectResponse(url=f"/text/{new_text.id}", status_code=303)
+    return RedirectResponse(url=f"/user/{current_user.id}", status_code=303)
