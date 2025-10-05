@@ -46,7 +46,7 @@ class Text(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     status = Column(String(30), default="pending")
 
-    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     owner = relationship("User", back_populates="texts")
 
 

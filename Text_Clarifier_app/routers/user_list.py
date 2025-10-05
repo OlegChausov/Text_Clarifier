@@ -61,7 +61,7 @@ async def update_roles_and_delete_users(
     deleted_users = 0
 
     for user in users:
-        # 🔄 Обновление роли
+        #  Обновление роли
         if can_change_role:
             role_field = f"role_{user.id}"
             if role_field in form_data:
@@ -70,15 +70,15 @@ async def update_roles_and_delete_users(
                     user.role_id = new_role_id
                     updated_roles += 1
 
-        # 🗑️ Удаление пользователя
+        #  Мягкое удаление
         if can_delete_user:
             delete_field = f"delete_{user.id}"
             if delete_field in form_data:
-                # Защита от самоуничтожения
                 if user.id == current_user.id:
                     continue  # нельзя удалить себя
-                await db.delete(user)
-                deleted_users += 1
+                if not user.disactivated:
+                    user.disactivated = True
+                    deleted_users += 1
 
     await db.commit()
 

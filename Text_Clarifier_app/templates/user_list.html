@@ -24,7 +24,12 @@
                 <div class="list-group-item py-3">
                     <div class="row align-items-center g-3">
                         <div class="col-md-3">
-                            <strong>{{ user.username }}</strong><br>
+                            <strong>
+    {{ user.username }}
+    {% if user.disactivated %}
+        <span class="badge bg-danger ms-2">Удалён</span>
+    {% endif %}
+</strong><br>
                             <small class="text-muted">{{ user.email }}</small>
                         </div>
 
