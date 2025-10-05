@@ -5,29 +5,41 @@
 {% block content %}
   <h2>Добро пожаловать, {{ user.username }}!</h2>
   <p>ID: {{ user.id }}</p>
-  <p><a href="/logout">Выйти</a></p>
+<div class="d-flex gap-2 flex-wrap mb-3">
+  <a href="/logout" class="btn btn-outline-secondary">Выйти</a>
+
+  <button hx-get="/edit_user_form"
+          class="btn btn-outline-secondary"
+          hx-target="#edit_user_form"
+          hx-swap="innerHTML">
+    Изменить мои данные
+  </button>
 
   <form method="post"
         hx-post="/delete-account"
         hx-confirm="Вы уверены, что хотите удалить аккаунт?"
         hx-target="#delete-message"
         hx-swap="innerHTML">
-    <button type="submit" class="danger">Удалить аккаунт</button>
+    <button type="submit" class="btn btn-outline-danger">Удалить аккаунт</button>
   </form>
+</div>
 
-  <div id="delete-message"></div>
+<div id="edit_user_form"></div>
+<div id="delete-message"></div>
+
+
+{% if can_delete_user or can_change_role %}
+  <div class="d-flex gap-2 mb-3">
+    <a href="/user_list" class="btn btn-outline-secondary">👥 Список пользователей</a>
+    <a href="/role_list" class="btn btn-outline-secondary">🔐 Группы и разрешения</a>
+  </div>
+{% endif %}
 
   <hr>
 
-  <button hx-get="/edit_user_form"
-          hx-target="#edit_user_form"
-          hx-swap="innerHTML">
-    Изменить мои данные
-  </button>
-
-  <div id="edit_user_form"></div>
 
 
+<br>
 <a href="/upload_post" class="btn btn-sm btn-primary">Добавить текст</a>
 
 {% if text_objects %}

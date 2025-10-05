@@ -36,7 +36,18 @@ async def user_page(
     else:
         text_objects = None
 
+    can_delete_user = await has_permission(current_user.id, "delete_user", db)
+    can_change_role = await has_permission(current_user.id, "change_user_role", db)
+
+
+
     return templates.TemplateResponse(
         "user_page.html",
-        {"request": request, "user": current_user, "text_objects": text_objects}
+        {
+            "request": request,
+            "user": current_user,
+            "text_objects": text_objects,
+            "can_delete_user": can_delete_user,
+            "can_change_role": can_change_role
+        }
     )
