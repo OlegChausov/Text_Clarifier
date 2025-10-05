@@ -1,3 +1,5 @@
+from typing import Optional
+
 from fastapi import APIRouter, Request, Depends, HTTPException
 from fastapi.responses import HTMLResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -7,7 +9,7 @@ from Text_Clarifier_app.utils.auth_utils import require_auth_user
 from Text_Clarifier_app.utils.permission_utils import has_permission
 from fastapi.templating import Jinja2Templates
 from Text_Clarifier_app.utils.template_functions import templates
-
+from fastapi.responses import RedirectResponse
 
 
 router = APIRouter()
@@ -48,4 +50,45 @@ async def view_and_edit_text(
         "can_edit_status": can_edit_status,
         "can_delete": can_delete
     })
+
+
+
+from fastapi import Form
+
+@router.post("/text/{text_id}")
+async def update_text(
+    text_id: int,
+    autor: str = Form(...),
+    content: str = Form(...),
+    similarity: Optional[float] = Form(None),
+    ai_confidence: Optional[float] = Form(None),
+    status: Optional[str] = Form(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_auth_user)
+):
+    text = await db.get(Text, text_id)
+    if not text:
+        raise HTTPException(status_code=404, detail="Текст не найден")
+
+    # 🔐 Проверка прав на редактирование
+    if not await has_permission(current_user.id, "edit_text", db) and text.owner_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Нет прав на редактирование текста")
+
+    if await has_permission(current_user.id, "edit_text", db):
+        text.autor = autor
+        text.content = content
+
+    if await has_permission(current_user.id, "edit_similarity", db):
+        text.similarity = similarity
+
+    if await has_permission(current_user.id, "edit_ai_confidence", db):
+        text.ai_confidence = ai_confidence
+
+    if await has_permission(current_user.id, "edit_status", db):
+        text.status = status
+
+    await db.commit()
+
+
+    return RedirectResponse(url=f"/user/{current_user.id}", status_code=303)
 

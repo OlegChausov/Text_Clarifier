@@ -31,10 +31,6 @@ async def upload_post(
 
 
 
-
-
-router = APIRouter()
-
 @router.post("/upload_post", summary="Обработка формы загрузки текста")
 async def upload_post_handler(
     filename: str = Form(...),

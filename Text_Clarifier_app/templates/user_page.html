@@ -32,7 +32,7 @@
 
 {% if text_objects %}
     <hr>
-    <h3>Ваши тексты</h3>
+    <h3>Тексты</h3>
     <table class="table table-striped">
       <thead>
         <tr>
@@ -47,7 +47,7 @@
         {% for text in text_objects %}
           <tr>
             <td>{{ text.filename }}</td>
-            <td>{{ user.username }}</td>
+            <td>{{ text.autor }}</td>
             <td>{{ text.created_at.strftime("%d.%m.%Y %H:%M") }}</td>
             <td>{{ text.statusmb }}</td>
             <td>

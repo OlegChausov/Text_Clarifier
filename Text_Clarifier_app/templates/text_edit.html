@@ -4,35 +4,35 @@
 {% block content %}
   <h2>Текст: {{ text.filename }}</h2>
 
-  <form method="post" action="/text/{{ text.id }}/update">
+  <form method="post" action="/text/{{ text.id }}">
     <div class="mb-3">
       <label for="autor" class="form-label">Автор</label>
       <input type="text" class="form-control" id="autor" name="autor"
-             value="{{ text.autor }}" {% if not can_edit_text %}readonly{% endif %}>
+             value="{{ text.autor }}" {% if not can_edit_text %}disabled{% endif %}>
     </div>
 
     <div class="mb-3">
       <label for="content" class="form-label">Содержимое</label>
       <textarea class="form-control" id="content" name="content" rows="10"
-                {% if not can_edit_text %}readonly{% endif %}>{{ text.content }}</textarea>
+                {% if not can_edit_text %}disabled{% endif %}>{{ text.content }}</textarea>
     </div>
 
     <div class="mb-3">
       <label for="similarity" class="form-label">Сходство</label>
       <input type="number" step="0.01" class="form-control" id="similarity" name="similarity"
-             value="{{ text.similarity }}" {% if not can_edit_similarity %}readonly{% endif %}>
+             value="{{ text.similarity }}" {% if not can_edit_similarity %}disabled{% endif %}>
     </div>
 
     <div class="mb-3">
       <label for="ai_confidence" class="form-label">AI-доверие</label>
       <input type="number" step="0.01" class="form-control" id="ai_confidence" name="ai_confidence"
-             value="{{ text.ai_confidence }}" {% if not can_edit_ai_confidence %}readonly{% endif %}>
+             value="{{ text.ai_confidence }}" {% if not can_edit_ai_confidence %}disabled{% endif %}>
     </div>
 
     <div class="mb-3">
       <label for="status" class="form-label">Статус</label>
       <input type="text" class="form-control" id="status" name="status"
-             value="{{ text.status }}" {% if not can_edit_status %}readonly{% endif %}>
+             value="{{ text.status }}" {% if not can_edit_status %}disabled{% endif %}>
     </div>
 
     <button type="submit" class="btn btn-success">Сохранить изменения</button>
