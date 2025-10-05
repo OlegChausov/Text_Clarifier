@@ -9,6 +9,7 @@ from .update_user import router as update_user_router
 from .upload_post import router as upload_post_router
 from .view_and_edit_text import router as view_and_edit_text_router
 from .delete_text import router as delete_text_router
+from .user_list import router as user_list_router
 
 
 all_routers = [
@@ -23,6 +24,7 @@ update_user_router,
 upload_post_router,
 view_and_edit_text_router,
 delete_text_router,
+user_list_router,
 
 
 

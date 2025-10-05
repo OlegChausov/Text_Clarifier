@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список пользователей</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <h1 class="mb-4">Список пользователей</h1>
+
+        {% if can_change_role or can_delete_user %}
+        <form method="post" action="/user_list">
+        {% endif %}
+
+            {% if can_change_role or can_delete_user %}
+            <div class="mb-3 text-end">
+                <button type="submit" class="btn btn-success">💾 Сохранить изменения</button>
+            </div>
+            {% endif %}
+
+            <div class="list-group">
+                {% for user in users %}
+                <div class="list-group-item py-3">
+                    <div class="row align-items-center g-3">
+                        <div class="col-md-3">
+                            <strong>{{ user.username }}</strong><br>
+                            <small class="text-muted">{{ user.email }}</small>
+                        </div>
+
+                        <div class="col-md-4">
+                            <select name="role_{{ user.id }}" class="form-select form-select-sm"
+                                    {% if not can_change_role %}disabled{% endif %}>
+                                {% for role in roles %}
+                                <option value="{{ role.id }}"
+                                        {% if role.id == user.role_id %}selected{% endif %}>
+                                    {{ role.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        {% if can_delete_user %}
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="delete_{{ user.id }}" id="delete_{{ user.id }}">
+                                <label class="form-check-label" for="delete_{{ user.id }}">
+                                    Удалить
+                                </label>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if can_change_role or can_delete_user %}
+            <div class="mt-4 text-end">
+                <button type="submit" class="btn btn-success">💾 Сохранить изменения</button>
+            </div>
+            </form>
+            {% endif %}
+    </div>
+
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
