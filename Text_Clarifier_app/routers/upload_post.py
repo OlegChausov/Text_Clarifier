@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Request, Depends, HTTPException
 from fastapi.responses import HTMLResponse
+
+from Text_Clarifier_app.utils.json_utils import make_initial_json, delete_initial_json
 from Text_Clarifier_app.utils.template_functions import templates
 from fastapi import APIRouter, Request, Depends, HTTPException, UploadFile, Form
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -50,8 +52,13 @@ async def upload_post_handler(
         status="draft",
         owner_id=current_user.id
     )
+
     db.add(new_text)
     await db.commit()
     await db.refresh(new_text)
+    await make_initial_json(new_text)
+
+    if not new_text.id:
+        await delete_initial_json(new_text.query_json_uuid_name)
 
     return RedirectResponse(url=f"/user/{current_user.id}", status_code=303)
